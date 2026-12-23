@@ -1,0 +1,33 @@
+---
+- name: Install baseline packages
+  ansible.builtin.package:
+    name: "{{ server_packages }}"
+    state: present
+
+- name: Configure timezone
+  community.general.timezone:
+    name: "{{ server_timezone }}"
+
+- name: Ensure automation account exists
+  ansible.builtin.user:
+    name: "{{ automation_user }}"
+    groups: "{{ automation_groups }}"
+    append: true
+    shell: /bin/bash
+    create_home: true
+    state: present
+
+- name: Ensure baseline services are enabled and running
+  ansible.builtin.service:
+    name: "{{ item }}"
+    enabled: true
+    state: started
+  loop: "{{ server_services }}"
+
+- name: Deploy managed login banner
+  ansible.builtin.template:
+    src: motd.j2
+    dest: /etc/motd
+    owner: root
+    group: root
+    mode: "0644"

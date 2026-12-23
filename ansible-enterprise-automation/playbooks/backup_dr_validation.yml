@@ -1,0 +1,7 @@
+---
+- name: Validate backup freshness and DR prerequisites
+  hosts: linux
+  become: true
+  gather_facts: true
+  roles:
+    - backup_dr_validation

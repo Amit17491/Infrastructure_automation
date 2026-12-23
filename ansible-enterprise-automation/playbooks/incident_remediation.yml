@@ -1,0 +1,7 @@
+---
+- name: Execute allowlisted incident remediation
+  hosts: linux
+  become: true
+  gather_facts: true
+  roles:
+    - incident_remediation

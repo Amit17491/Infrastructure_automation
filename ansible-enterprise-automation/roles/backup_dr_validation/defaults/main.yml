@@ -1,0 +1,5 @@
+---
+backup_marker_path: /var/backups/last-successful-backup
+backup_max_age_hours: 24
+dr_required_services:
+  - ssh

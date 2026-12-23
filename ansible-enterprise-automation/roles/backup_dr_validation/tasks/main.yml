@@ -1,0 +1,37 @@
+---
+- name: Inspect backup success marker
+  ansible.builtin.stat:
+    path: "{{ backup_marker_path }}"
+  register: backup_marker
+
+- name: Require backup marker
+  ansible.builtin.assert:
+    that:
+      - backup_marker.stat.exists
+    fail_msg: "Backup marker missing; confirm backup platform status."
+
+- name: Validate backup marker freshness
+  ansible.builtin.assert:
+    that:
+      - >
+        (ansible_date_time.epoch | int - backup_marker.stat.mtime | int)
+        < (backup_max_age_hours | int * 3600)
+    fail_msg: "Backup marker is older than the configured freshness threshold."
+
+- name: Gather service facts
+  ansible.builtin.service_facts:
+
+- name: Validate recovery-critical services
+  ansible.builtin.assert:
+    that:
+      - (ansible_facts.services[item + '.service'] is defined)
+      - (ansible_facts.services[item + '.service'].state == 'running')
+    fail_msg: "Recovery-critical service {{ item }} is not running."
+  loop: "{{ dr_required_services }}"
+
+- name: Report DR readiness checks
+  ansible.builtin.debug:
+    msg:
+      host: "{{ inventory_hostname }}"
+      backup_freshness: "passed"
+      checked_at: "{{ ansible_date_time.iso8601 }}"

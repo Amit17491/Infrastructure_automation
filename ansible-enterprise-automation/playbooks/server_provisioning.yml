@@ -1,0 +1,7 @@
+---
+- name: Standardize Linux server configuration
+  hosts: linux
+  become: true
+  gather_facts: true
+  roles:
+    - server_provisioning

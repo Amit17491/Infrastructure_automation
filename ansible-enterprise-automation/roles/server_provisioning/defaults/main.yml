@@ -1,0 +1,13 @@
+---
+server_packages:
+  - curl
+  - wget
+  - vim
+  - git
+  - unzip
+server_timezone: UTC
+automation_user: automation
+automation_groups:
+  - sudo
+server_services:
+  - cron

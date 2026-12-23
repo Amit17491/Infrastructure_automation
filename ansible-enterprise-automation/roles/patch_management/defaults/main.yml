@@ -1,0 +1,8 @@
+---
+patch_apply: false
+patch_batch_size: "20%"
+patch_min_disk_space_mb: 1024
+patch_reboot: false
+patch_reboot_timeout: 900
+patch_required_services:
+  - ssh

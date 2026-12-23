@@ -1,0 +1,7 @@
+---
+- name: Apply approved Linux security baseline
+  hosts: linux
+  become: true
+  gather_facts: true
+  roles:
+    - security_hardening

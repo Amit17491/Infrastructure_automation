@@ -1,0 +1,62 @@
+---
+- name: Require explicit patch approval
+  ansible.builtin.assert:
+    that:
+      - patch_apply | bool
+    fail_msg: "Set -e patch_apply=true only after approval and maintenance-window confirmation."
+
+- name: Check root filesystem free space
+  ansible.builtin.assert:
+    that:
+      - >
+        (ansible_mounts
+         | selectattr('mount', 'equalto', '/')
+         | map(attribute='size_available')
+         | first | default(0) | int)
+        > (patch_min_disk_space_mb | int * 1024 * 1024)
+    fail_msg: "Insufficient free space on root filesystem."
+
+- name: Update Debian-family package cache
+  ansible.builtin.apt:
+    update_cache: true
+    cache_valid_time: 3600
+  when: ansible_os_family == "Debian"
+
+- name: Apply Debian-family upgrades
+  ansible.builtin.apt:
+    upgrade: dist
+  when: ansible_os_family == "Debian"
+
+- name: Apply RedHat-family upgrades
+  ansible.builtin.dnf:
+    name: "*"
+    state: latest
+    update_cache: true
+  when: ansible_os_family == "RedHat"
+
+- name: Check Debian reboot-required marker
+  ansible.builtin.stat:
+    path: /var/run/reboot-required
+  register: debian_reboot_marker
+  when: ansible_os_family == "Debian"
+
+- name: Reboot when explicitly approved and required
+  ansible.builtin.reboot:
+    reboot_timeout: "{{ patch_reboot_timeout }}"
+  when:
+    - patch_reboot | bool
+    - >
+      (ansible_os_family == "Debian" and
+       (debian_reboot_marker.stat.exists | default(false)))
+      or ansible_os_family == "RedHat"
+
+- name: Validate critical services
+  ansible.builtin.command:
+    argv:
+      - systemctl
+      - is-active
+      - "{{ item }}"
+  loop: "{{ patch_required_services }}"
+  register: critical_service_checks
+  changed_when: false
+  failed_when: critical_service_checks.rc != 0

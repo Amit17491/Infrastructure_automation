@@ -1,0 +1,17 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+
+# Ansible
+*.retry
+.vault-pass
+vault-password-file
+*.log
+
+# Secrets and local overrides
+.env
+*.pem
+*.key
+*_secret*
+host_vars/*/vault.yml

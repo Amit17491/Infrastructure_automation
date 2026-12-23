@@ -1,0 +1,7 @@
+---
+security_apply: false
+ssh_permit_root_login: "no"
+ssh_password_authentication: "no"
+allowed_tcp_ports:
+  - 22
+  - 443

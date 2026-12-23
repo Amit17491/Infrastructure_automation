@@ -1,0 +1,9 @@
+---
+- name: Controlled Linux patch management
+  hosts: linux
+  become: true
+  gather_facts: true
+  serial: "{{ patch_batch_size }}"
+  max_fail_percentage: 0
+  roles:
+    - patch_management

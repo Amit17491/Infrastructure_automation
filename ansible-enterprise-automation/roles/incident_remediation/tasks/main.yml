@@ -1,0 +1,32 @@
+---
+- name: Validate incident request
+  ansible.builtin.assert:
+    that:
+      - incident_id | length > 0
+      - incident_action in approved_actions
+    fail_msg: "Provide an incident_id and an allowlisted incident_action."
+
+- name: Record remediation request
+  ansible.builtin.debug:
+    msg: "Processing {{ incident_id }}: {{ incident_action }} on {{ inventory_hostname }}"
+
+- name: Restart approved service
+  ansible.builtin.service:
+    name: "{{ approved_actions[incident_action] }}"
+    state: restarted
+
+- name: Verify service recovery
+  ansible.builtin.command:
+    argv:
+      - systemctl
+      - is-active
+      - "{{ approved_actions[incident_action] }}"
+  register: remediation_service_status
+  changed_when: false
+  retries: 5
+  delay: 5
+  until: remediation_service_status.stdout == "active"
+
+- name: Report successful remediation
+  ansible.builtin.debug:
+    msg: "Incident {{ incident_id }} remediated successfully on {{ inventory_hostname }}."

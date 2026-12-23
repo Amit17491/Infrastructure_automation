@@ -1,0 +1,6 @@
+---
+incident_id: ""
+incident_action: ""
+approved_actions:
+  restart_nginx: nginx
+  restart_ssh: ssh
